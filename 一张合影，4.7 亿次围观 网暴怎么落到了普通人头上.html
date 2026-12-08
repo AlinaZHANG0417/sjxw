@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一张合影，4.7亿次围观：网暴怎么落到了普通人头上｜数据新闻课程作业</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+:root{
+  --paper:#faf6ed; --paper-2:#f4ecdd; --card:#fffdf7;
+  --ink:#36312a; --soft:#5f574b; --faint:#93866f;
+  --line:#e2d6c2; --line-soft:#eee4d4;
+  --brick:#b4552f; --brick-deep:#8d3f21; --brick-soft:#f4e3d8;
+  --green:#4f6b5d; --mustard:#d99a3d; --tan:#e3d6c3;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --kai:"Kaiti SC","STKaiti","KaiTi","楷体",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--sans); color:var(--ink); background:var(--paper);
+  line-height:1.95; font-size:16px; position:relative;
+}
+/* 纸张颗粒 */
+body::after{
+  content:""; position:fixed; inset:0; z-index:60; pointer-events:none; opacity:.045;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  mix-blend-mode:multiply;
+}
+a{color:inherit;text-decoration:none;}
+::selection{background:rgba(217,154,61,.35);}
+
+/* ---------- 封面 ---------- */
+.cover{
+  min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+  position:relative; padding:78px 0 90px; overflow:hidden;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(217,154,61,.13), transparent 42%),
+    radial-gradient(circle at 4% 92%, rgba(180,85,47,.08), transparent 40%),
+    var(--paper);
+}
+.cover-inner{position:relative; width:100%; max-width:760px; margin:0 auto; padding:0 28px;}
+.cover-top{
+  display:flex; justify-content:space-between; align-items:flex-end; gap:20px;
+  padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:52px;
+  font-size:11.5px; letter-spacing:.24em; color:var(--faint);
+}
+.cover-top b{color:var(--soft);font-weight:600;}
+.stamp{
+  flex-shrink:0; transform:rotate(-7deg); border:2px solid rgba(180,85,47,.5);
+  color:rgba(180,85,47,.8); padding:6px 11px; border-radius:3px;
+  font-family:var(--kai); font-size:12.5px; letter-spacing:.18em; line-height:1.5;
+  text-align:center; opacity:.9;
+}
+.cover h1{
+  font-family:var(--serif); font-weight:700;
+  font-size:clamp(27px,5.4vw,50px); line-height:1.42; letter-spacing:.01em;
+  margin-bottom:26px;
+}
+.cover h1 em{
+  font-style:normal; color:var(--brick); position:relative; white-space:nowrap;
+}
+.cover h1 em::after{
+  content:""; position:absolute; left:-2%; right:-2%; bottom:-4px; height:9px;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 12' preserveAspectRatio='none'><path d='M3 8C45 3 78 10 112 6s70-4 105 1' fill='none' stroke='%23d99a3d' stroke-width='4' stroke-linecap='round'/></svg>") no-repeat center/100% 100%;
+}
+.cover .sub{
+  font-size:clamp(15px,2.1vw,17.5px); color:var(--soft); max-width:600px;
+  margin-bottom:34px; line-height:1.9;
+}
+.meta-row{
+  display:flex; flex-wrap:wrap; gap:8px 26px; font-size:12.5px; color:var(--soft);
+  padding-top:20px; border-top:1px dashed var(--line);
+}
+.meta-row b{color:var(--brick-deep); font-weight:600;}
+.cover-index{display:flex; flex-wrap:wrap; gap:10px 18px; margin-top:26px;}
+.cover-index a{
+  font-size:12.5px; color:var(--soft); padding-bottom:2px;
+  border-bottom:1px solid transparent; transition:.2s;
+}
+.cover-index a span{
+  font-family:var(--serif); color:var(--brick); margin-right:4px; font-weight:700;
+}
+.cover-index a:hover{border-bottom-color:var(--brick); color:var(--brick-deep);}
+.cover-note{
+  font-family:var(--kai); font-size:13px; color:var(--soft); line-height:1.9;
+  margin-top:34px; padding:14px 18px; background:rgba(255,253,247,.7);
+  border-left:3px solid var(--tan);
+}
+.scroll-hint{
+  position:absolute; left:50%; bottom:22px; transform:translateX(-50%);
+  font-family:var(--kai); font-size:12.5px; color:var(--faint); letter-spacing:.15em;
+}
+.scroll-hint::after{
+  content:""; display:block; width:1px; height:30px; margin:8px auto 0;
+  background:linear-gradient(var(--brick), transparent); animation:drop 1.8s ease infinite;
+}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- 版心 ---------- */
+.section{padding:74px 0 82px; border-top:1px solid var(--line);}
+.wrap{max-width:760px; margin:0 auto; padding:0 28px;}
+.sec-head{
+  display:grid; grid-template-columns:74px 1fr; gap:20px; align-items:start;
+  margin-bottom:30px;
+}
+.sec-no{
+  font-family:var(--serif); font-size:50px; font-weight:700; line-height:1;
+  color:rgba(180,85,47,.22); letter-spacing:-.02em;
+}
+.sec-tag{
+  display:inline-block; font-size:11.5px; font-weight:600; letter-spacing:.22em;
+  color:var(--brick); border-bottom:2px solid var(--brick);
+  padding-bottom:4px; margin-bottom:12px;
+}
+.sec-head h2{
+  font-family:var(--serif); font-size:clamp(23px,3.4vw,31px);
+  font-weight:700; line-height:1.5; letter-spacing:.01em;
+}
+.sec-lead{margin-top:12px; font-size:14.5px; color:var(--soft); line-height:1.85;}
+
+/* ---------- 正文 ---------- */
+.prose p{margin-bottom:19px; font-size:16px; color:#3b352c; line-height:1.95;}
+.prose p strong{color:var(--brick-deep); font-weight:600;}
+.pull{
+  font-family:var(--kai); font-size:17px; line-height:1.9; color:#443a2d;
+  background:#f6eddd; border-left:3px solid var(--brick);
+  padding:16px 20px; margin:28px 0; transform:rotate(-.35deg);
+  box-shadow:3px 3px 0 rgba(180,85,47,.08);
+}
+.pull b{color:var(--brick-deep); font-weight:700;}
+.story-box{
+  position:relative; background:var(--card); border:1px solid var(--line);
+  padding:28px 26px 22px; margin:8px 0 32px; transform:rotate(-.7deg);
+  box-shadow:5px 5px 0 rgba(120,100,72,.09);
+}
+.story-box::before,.story-box::after{
+  content:""; position:absolute; top:-11px; width:74px; height:21px;
+  background:rgba(214,196,163,.55); border:1px dashed rgba(150,128,96,.35);
+}
+.story-box::before{left:24px; transform:rotate(-5deg);}
+.story-box::after{right:28px; transform:rotate(4deg);}
+.story-box p{font-size:16.5px; line-height:1.95; color:#3b352c; margin:0;}
+.story-box .src{
+  display:block; margin-top:14px; font-size:12px; color:var(--faint);
+  padding-top:12px; border-top:1px dashed var(--line);
+}
+.method{
+  font-family:var(--kai); font-size:13.5px; line-height:2; color:var(--soft);
+  background:rgba(227,214,195,.28); padding:16px 20px; margin:26px 0 4px;
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+.method b{color:var(--brick-deep); font-weight:700;}
+
+/* ---------- 案例 / 专家 / 时间线 ---------- */
+.sub-title{
+  font-family:var(--serif); font-size:19px; font-weight:700; color:var(--ink);
+  line-height:1.6; margin:38px 0 4px; padding-left:12px; border-left:4px solid var(--brick);
+}
+.case-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:18px 0 24px;}
+.case-card{
+  background:var(--card); border:1px solid var(--line); padding:18px 18px 12px;
+  box-shadow:3px 3px 0 rgba(180,85,47,.06);
+}
+.case-meta{font-size:11px; letter-spacing:.12em; color:var(--brick); font-weight:600; margin-bottom:8px;}
+.case-card h4{font-family:var(--serif); font-size:16.5px; font-weight:700; line-height:1.6; margin-bottom:8px;}
+.case-card p{font-size:13.5px; color:var(--soft); line-height:1.9; margin:0;}
+.case-card .src{
+  display:block; margin-top:10px; padding-top:8px; border-top:1px dashed var(--line);
+  font-size:11px; color:var(--faint); line-height:1.7;
+}
+.expert{
+  margin:26px 0; padding:17px 20px; background:rgba(79,107,93,.07);
+  border-left:3px solid var(--green); font-size:14.5px; line-height:1.95; color:#414a41;
+}
+.expert .who{display:block; margin-top:9px; font-size:11.5px; color:var(--faint);}
+.timeline{margin:20px 0 26px; padding-left:22px; border-left:2px solid var(--line);}
+.tl-item{position:relative; padding-bottom:18px;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-item::before{
+  content:""; position:absolute; left:-28px; top:6px; width:9px; height:9px;
+  background:var(--paper); border:2px solid var(--brick); border-radius:50%;
+}
+.tl-date{font-family:var(--serif); font-size:14px; font-weight:700; color:var(--brick);}
+.tl-item p{font-size:13.5px; color:var(--soft); line-height:1.85; margin:3px 0 0;}
+
+/* ---------- 图表 ---------- */
+.chart-card{
+  background:var(--card); border:1px solid var(--line); padding:18px 12px 8px;
+  margin:28px 0 8px; box-shadow:3px 3px 0 rgba(180,85,47,.06);
+}
+.chart-title{font-size:13.5px; font-weight:700; color:var(--ink); padding:0 8px 2px;}
+.chart-title::before{
+  content:""; display:inline-block; width:7px; height:7px; background:var(--brick);
+  margin-right:7px; vertical-align:1px;
+}
+.chart-title small{
+  display:block; font-weight:400; font-size:11.5px; color:var(--faint);
+  margin-top:3px; line-height:1.7; padding-left:14px;
+}
+.chart{width:100%; height:330px;}
+.chart.tall{height:400px;}
+.chart.short{height:300px;}
+.chart-note{
+  font-size:11.5px; color:var(--faint); margin:7px 8px 6px; line-height:1.7;
+}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+.two-col .chart-card{margin-top:8px;}
+.kpi-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:28px 0;}
+.kpi-card{
+  background:rgba(227,214,195,.26); border:1px dashed #d5c5ac;
+  padding:18px 16px; text-align:center;
+}
+.kpi-card .num{
+  font-family:var(--serif); font-size:30px; font-weight:700; color:var(--brick);
+  line-height:1.25;
+}
+.kpi-card .lbl{font-size:12px; color:var(--soft); margin-top:6px; line-height:1.75;}
+
+/* ---------- 条目卡片 ---------- */
+.item-list{margin-top:8px;}
+.item{
+  display:grid; grid-template-columns:36px 1fr; gap:14px;
+  padding:20px 0; border-top:1px solid var(--line);
+}
+.item:last-child{border-bottom:1px solid var(--line);}
+.item-no{
+  font-family:var(--serif); font-size:19px; font-weight:700; color:var(--brick);
+  line-height:1.6;
+}
+.item h3{font-size:15.5px; font-weight:700; margin-bottom:5px; color:var(--ink);}
+.item p{font-size:14px; color:var(--soft); line-height:1.85;}
+.item .link-note{
+  display:inline-block; margin-top:7px; font-size:11.5px; color:var(--brick);
+  border-bottom:1px dotted var(--brick);
+}
+
+/* ---------- 页脚 ---------- */
+.footer{background:#332a20; color:#e6dccb; padding:56px 0 40px; margin-top:0;}
+.footer .wrap{text-align:left;}
+.footer .kicker{
+  font-size:11px; letter-spacing:.3em; color:#b99f7c; margin-bottom:18px;
+}
+.footer .team{
+  font-family:var(--serif); font-size:17px; color:#f2e9da; line-height:1.8;
+  padding-bottom:18px; border-bottom:1px solid rgba(230,220,203,.18);
+}
+.footer .team b{color:#fff; font-weight:700;}
+.footer .src{
+  font-size:12px; color:#a99c86; line-height:1.95; margin-top:18px; max-width:640px;
+}
+.footer .sign{
+  margin-top:22px; font-family:var(--kai); font-size:13px; color:#c9b79b;
+}
+
+/* ---------- 返回顶部 ---------- */
+#backtop{
+  position:fixed; right:20px; bottom:24px; z-index:900; width:42px; height:42px;
+  background:var(--brick); color:#fff; border:none; border-radius:0; cursor:pointer;
+  font-family:var(--serif); font-size:18px; opacity:0; pointer-events:none;
+  transform:translateY(10px); transition:all .3s ease;
+  box-shadow:2px 2px 0 rgba(80,45,25,.25);
+}
+#backtop.show{opacity:1; pointer-events:auto; transform:translateY(0);}
+#backtop:hover{background:var(--brick-deep);}
+
+/* ---------- 渐入 ---------- */
+.js .reveal{opacity:0; transform:translateY(16px); transition:opacity .7s ease, transform .7s ease;}
+.js .reveal.on{opacity:1; transform:none;}
+@media (prefers-reduced-motion:reduce){
+  .js .reveal{opacity:1;transform:none;}
+  .scroll-hint::after{animation:none;}
+}
+
+@media(max-height:760px){
+  .scroll-hint{display:none;}
+}
+@media(max-width:700px){
+  .section{padding:56px 0 62px;}
+  .sec-head{grid-template-columns:1fr; gap:6px;}
+  .sec-no{font-size:36px;}
+  .chart{height:270px;} .chart.tall{height:340px;} .chart.short{height:260px;}
+  .two-col{grid-template-columns:1fr; gap:0;}
+  .case-grid{grid-template-columns:1fr;}
+  .kpi-grid{grid-template-columns:1fr;}
+  .cover{padding:60px 0 80px;}
+  .cover-top{margin-bottom:38px;}
+  .cover-note{margin-top:26px;}
+  .footer{padding:46px 0 34px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 封面 ================= -->
+<header class="cover">
+  <div class="cover-inner">
+    <div class="cover-top">
+      <div>数据新闻 · 网络暴力专题<br><b>2025 级网络与新媒体 1 班</b></div>
+      <div class="stamp">数据新闻<br>课程作业</div>
+    </div>
+
+    <h1>一张合影，<em>4.7 亿次</em>围观<br>网暴怎么落到了普通人头上</h1>
+    <p class="sub">我们抄了 83 期官方举报通报，又逐条读了 21 个网暴案例，想弄清三件事：谁被选中、举报去了哪、结果要等多久。</p>
+
+    <div class="meta-row">
+      <div>数据区间：<b>2019.10—2026.10</b></div>
+      <div>月度通报：<b>83 期</b></div>
+      <div>编码案例：<b>21 件</b></div>
+      <div>采集日期：<b>2026-12-03</b></div>
+    </div>
+
+    <nav class="cover-index">
+      <a href="#s1"><span>01</span>举报量</a>
+      <a href="#s2"><span>02</span>受理渠道</a>
+      <a href="#s3"><span>03</span>受害者画像</a>
+      <a href="#s4"><span>04</span>处置与等待</a>
+      <a href="#s5"><span>05</span>期望与建议</a>
+      <a href="#s6"><span>06</span>局限说明</a>
+    </nav>
+
+    <p class="cover-note">有一点要先说清楚：平台内部的举报成功率、单条工单要处理多久，官方和平台都没有公开。所以有些问题我们只能绕着回答，答不了的地方在第六部分标了出来。</p>
+  </div>
+  <div class="scroll-hint">往下翻</div>
+</header>
+
+<!-- ================= 引子 ================= -->
+<section class="section">
+  <div class="wrap prose">
+    <div class="story-box">
+      <p>2021 年 11 月，沈某某在网上发了一组和外公的合影。照片后来被一个房产销售账号拿走，配上一句“73 岁企业家豪娶 29 岁美女”，一路推到 4.7 亿次阅读。她和造谣的人素不相识，也没做过什么出格的事，只是刚好被选中。</p>
+      <span class="src">最高人民法院 2023 年依法惩治网络暴力违法犯罪典型案例（C01）。造谣者最终以诽谤罪获刑一年。</span>
+    </div>
+
+    <p>我们想顺着这个案子往下问：网暴挑人，有没有规律？一个人按下举报键之后，那条举报会走到哪一步，又要等多久？</p>
+    <p>为了回答这两个问题，我们把 12377 举报中心 2019 年 10 月以来的 83 期月度通报一期一期抄了下来，又从最高人民法院和 12377 公示的名单里选了 21 个网暴案例，逐个记下受害者的身份、事情的起因、最后的处置结果和花掉的时间。</p>
+    <p>21 个案子撑不起全国的代表性，下面的百分比更像是在描述<strong>这批案子长什么样</strong>，而不是给所有网暴下结论。我们真正想讲的，是这些数字之间的落差。</p>
+
+    <h3 class="sub-title">不止这一起</h3>
+    <div class="case-grid">
+      <div class="case-card">
+        <div class="case-meta">2018 · 四川德阳</div>
+        <h4>泳池冲突之后</h4>
+        <p>儿科医生安某某在泳池与两名男孩及其家长发生冲突。事后，剪辑过的视频和她的个人信息在网上传开，指责和辱骂涌进她的生活。几天后，她选择自杀。这起旧案后来被反复提起，成了讨论网暴治理时绕不开的例子。</p>
+        <span class="src">来源：公开报道</span>
+      </div>
+      <div class="case-card">
+        <div class="case-meta">2020 · 浙江杭州</div>
+        <h4>取快递的吴女士</h4>
+        <p>吴女士到小区快递点取件时被偷拍。便利店店主郎某和朋友何某编造“富婆出轨快递小哥”的聊天记录和视频，谣言跨平台扩散。2021 年 4 月，余杭区法院以诽谤罪判处两人有期徒刑一年，缓刑二年。</p>
+        <span class="src">来源：杭州市余杭区人民法院 2021 年 4 月一审判决</span>
+      </div>
+    </div>
+
+    <p>把三个案子放在一起看，共同点不是她们做错了什么，而是她们都被看见了。一张合影、一次泳池冲突、一趟取快递，都是再普通不过的日常。</p>
+    <p>CNNIC 第 55 次《中国互联网络发展状况统计报告》显示，截至 2024 年 12 月，中国网民规模达到 <strong>11.08 亿</strong>。网暴的潜在受害者，几乎覆盖了所有上网的人。</p>
+
+    <div class="method">
+      <b>我们是怎么数的：</b>受害者的身份和事件起因按案例原文归类，一件案子只记一个主因；维权周期从侵权内容首次出现，算到第一个处理结果（判决、行政处罚或人格权禁令）；通报里没写清时间的案子不计入，最后剩 6 件。
+    </div>
+  </div>
+</section>
+
+<!-- ================= 01 现象与原因 ================= -->
+<section class="section" id="s1">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">01</div>
+      <div>
+        <div class="sec-tag">现象 · 原因</div>
+        <h2>举报量翻了一倍，但涨的不只是网暴</h2>
+        <p class="sec-lead">先看总量：举报到底多了多少，这些增长又该怎么解释。</p>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>2019 年四季度，全国每月受理的网络举报大约 <strong>1066 万件</strong>。到了 2024—2025 年，这个数字稳定在每月 <strong>1800 万件以上</strong>，2025 年 11 月冲到 1974.1 万件，是七年里的最高点。</p>
+      <p>翻倍的原因不止一个。网络上的冲突确实变多了，这是一方面；另一方面，“清朗”系列行动之后，几乎每个 App 里都能找到举报入口，举报变成了一件很顺手的事。还有一层容易被忽略：平台把站内投诉也计进了受理量，统计口径比早些年宽。所以这条上升的曲线，一部分是暴力变多，一部分是举报变得更容易被看见。</p>
+      <div class="pull">2020 年月均 <b>1360 万件</b>，2024 年月均 <b>1902 万件</b>，四年涨了约四成。涨得最快的几年，恰好也是“清朗”行动铺开的几年。</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">图 1｜全国网络举报月均受理量走势（2019—2026）<small>柱：月均总受理量（万件）；线：其中主要网站平台受理量（万件）。2019 年仅 10—12 月，2024 年缺 10 月，2026 年截至 10 月，统一按月均口径比较。</small></div>
+      <div id="chart1" class="chart"></div>
+      <p class="chart-note">数据来源：12377 月度通报，采集于 2026-12-03。鼠标悬停可看具体数值。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 渠道 ================= -->
+<section class="section" id="s2">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">02</div>
+      <div>
+        <div class="sec-tag">结构 · 原因</div>
+        <h2>九成举报，最后都落在平台手里</h2>
+        <p class="sec-lead">举报发出去，第一道门开在哪儿？</p>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>通报把受理渠道分成三块：中央网信办举报中心、各地网信部门、主要网站平台自查。平台这一块常年占九成左右。2025 年月均 1861 万件举报里，平台受理了 1742 万件，占 <strong>93.6%</strong>。</p>
+      <p>原因其实不复杂。举报按钮就长在平台上，用户刷到一条骂人的内容，第一反应是点右上角的“举报”，很少有人会专门去网信办网站填表。于是平台既是最先接到举报的人，也几乎是唯一接到举报的人。</p>
+      <p>平台内部还在往头部集中。头部商业网站占平台受理量的比例，从 2019 年的七成左右，涨到 2024 年以后的<strong>九成以上</strong>。换句话说，绝大多数举报最后是在几家大公司的审核队列里被处理的。</p>
+      <p>2024 年 8 月，四部门联合发布的《网络暴力信息治理规定》开始施行，这是国内第一部专门针对网暴信息的部门规章。它要求平台建立网暴信息防护机制，为用户提供便捷的举报和取证入口。规定写得不算含糊，问题在于执行得怎么样，外界看不到。</p>
+      <div class="expert">
+        中国传媒大学王四新教授多次公开谈到，平台是网暴治理的第一道关口。事前审核、事中干预，比事后删帖更有效；平台掌握技术和数据，也最有可能在信息扩散之前把它拦住。
+        <span class="who">—— 根据公开报道与访谈观点转述</span>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">图 2｜受理渠道结构月度变迁（占比，%）<small>堆叠面积图：主要网站平台 / 各地网信部门 / 中央网信办举报中心，共 83 期通报。</small></div>
+      <div id="chart2a" class="chart tall"></div>
+      <p class="chart-note">来源：12377 月度通报。2026 年 6、7 月官方未披露“头部商业网站”分项，图 3 对应月份留空。</p>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">图 3｜头部商业网站占平台受理比（%）<small>从约 70% 升到 90% 以上。</small></div>
+        <div id="chart2b" class="chart short"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">图 4｜2025 年渠道结构<small>月均受理量的三项占比。</small></div>
+        <div id="chart2c" class="chart short"></div>
+      </div>
+    </div>
+
+    <div class="prose">
+      <div class="pull">93.6% 的举报由平台受理，其中约九成又集中在头部商业网站。处置权有多集中，处置标准就有多不透明。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 画像 ================= -->
+<section class="section" id="s3">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">03</div>
+      <div>
+        <div class="sec-tag">画像 · 原因</div>
+        <h2>被选中的，近一半是普通人</h2>
+        <p class="sec-lead">回到最开始的问题：网暴在挑什么人？</p>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>21 个案例里，普通网民有 10 个，占 <strong>47.6%</strong>，是最大的一类。他们不是名人，是发合影的女孩、泳池边孩子的父母、小区群里的邻居。剩下的散落在内容创作者、企业家、教师、医生、学生和基层服务人员里，每一类都只有一两个人。</p>
+      <p>比身份更能说明问题的是关系。<strong>61.9%</strong> 的案子里，受害者和施暴者现实中并不认识，属于随机攻击；<strong>57.1%</strong> 伴随开盒或隐私曝光；情感纠纷是最常见的单一诱因，有 4 件，而且大多牵扯私密影像。</p>
+      <p>前面提到的吴女士就是个标准样本。她只是下楼取了个快递，被偷拍后编成“富婆出轨快递小哥”，谣言从本地群聊一路转到全国平台。工作丢了，生活被打乱，从报警到判决用了大半年。整个过程里，她做错的唯一一件事，大概就是出现在了那个快递点。</p>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">图 5｜受害者身份类别（N=21）<small>普通网民接近一半。</small></div>
+        <div id="chart3a" class="chart"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">图 6｜网暴触发诱因（N=21）<small>情感纠纷居首，但各类起因都比较分散。</small></div>
+        <div id="chart3b" class="chart tall"></div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="num">61.9%</div><div class="lbl">陌生人随机攻击<br>（13/21，与施暴者无现实关系）</div></div>
+      <div class="kpi-card"><div class="num">57.1%</div><div class="lbl">伴随开盒或隐私曝光<br>（12/21，含私密影像、账号信息）</div></div>
+      <div class="kpi-card"><div class="num">19.0%</div><div class="lbl">由情感纠纷引爆<br>（4/21，多伴随私密影像）</div></div>
+    </div>
+
+    <div class="prose">
+      <p>为什么会是普通人？我们梳理下来，有三个很具体的机制。第一，门槛低，一张照片、一段视频、一句没头没尾的文案就够启动；第二，流量偏好离谱的内容，越离奇传得越快；第三，匿名让成本接近零。造谣的人可能只用了一个下午，澄清的人却要搭进去几年。</p>
+      <div class="expert">
+        中国人民大学彭兰教授在《网络传播概论》里讨论过“群体极化”：人在群体中，情绪容易被放大，也更容易说出平时不会说的狠话。网暴常常不是一个人有多坏，而是一群人互相递话，越说越狠。
+        <span class="who">—— 观点转述自《网络传播概论》相关章节</span>
+      </div>
+      <div class="pull">普通人、随机被选中、隐私被曝光，三条线叠在一起，就是沈某某走过的路，也是这批案例里最常见的一种。</div>
+      <p>开盒带来的麻烦不止在网上。电话、单位、住址被公开之后，骚扰会跟到线下，工作可能丢掉，家人也跟着受牵连。这一点，后面的维权周期会看得更清楚。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 处置 ================= -->
+<section class="section" id="s4">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">04</div>
+      <div>
+        <div class="sec-tag">影响</div>
+        <h2>按下举报键之后，事情才刚开始</h2>
+        <p class="sec-lead">举报只是第一步，真正难熬的是等。</p>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>21 个案子给出了一个很清楚的处置阶梯：<strong>刑事判决 9 件、民事判决 4 件、行政处罚 3 件、人格权禁令 3 件、平台处置 2 件</strong>。越往上威慑越强，门槛也越高。现实里绝大多数的举报，其实停在删帖、限流和封号这一步，根本走不到法院。</p>
+      <p>6 个时间线完整的案子里，从侵权发生到第一个处理结果，平均 <strong>53 个月</strong>，中位数 20 个月。最快的 8 个月拿到人格权禁令，最慢的一件从 2010 年拖到 2024 年，整整 <strong>177 个月</strong>。6 个案子中，只有 2 个在一年内有了结果。</p>
+      <p>对当事人来说，这段时间不是空白。等判决下来，热搜早就过去了，可被曝光的信息还在网上，生活得一点点捡回来。</p>
+      <p>刘学州没能等到结果。这个寻亲少年在 2022 年 1 月去世，生前最后一段时间，评论区里堆满了“炒作”“心机”之类的辱骂。直到一年多以后，北京互联网法院才一审判决两名网暴者公开道歉并赔偿。</p>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-title">图 7｜处置层级构成（N=21）<small>刑事判决最多，但这是“典型案例”筛选后的结果。</small></div>
+        <div id="chart4a" class="chart short"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">图 8｜维权周期：6 个可计算案例（月）<small>横轴是侵权起始年份，纵轴是到首个结果的月数。</small></div>
+        <div id="chart4b" class="chart short"></div>
+      </div>
+    </div>
+
+    <div class="prose">
+      <div class="pull">平均 <b>53 个月</b>，最长 <b>177 个月</b>。能在一年内拿到人格权禁令的，已经是运气好的。举报可以一键完成，结果却常常要用年为单位来等。</div>
+      <div class="expert">
+        清华大学法学院教授劳东燕长期呼吁制定专门的反网络暴力法。她的判断是，现有规定散落在民法典、治安管理处罚法和刑法里，受害者要自己把这些条款拼成一条维权路径，成本太高。
+        <span class="who">—— 根据其公开发言与文章观点转述</span>
+      </div>
+
+      <h3 class="sub-title">背景：治理的时间线</h3>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-date">2020.03</div>
+          <p>《网络信息内容生态治理规定》施行，明确不得制作、复制、发布侮辱、诽谤他人的信息。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">2022.04</div>
+          <p>中央网信办启动“清朗·网络暴力专项治理行动”，网络暴力被单列为治理对象。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">2023.09</div>
+          <p>最高法、最高检、公安部发布《关于依法惩治网络暴力违法犯罪的指导意见》，明确网暴中的侮辱、诽谤在特定情形下可以公诉。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">2024.08</div>
+          <p>首部专门规章《网络暴力信息治理规定》施行，平台被要求建立防护机制、提供举报和取证入口；但执行细节至今没有公开。</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">2025</div>
+          <p>“清朗”行动继续，重点之一是以“恶意挑动负面情绪”为代表的情绪化流量。</p>
+        </div>
+      </div>
+
+      <p>要提醒一句，这 21 件是官方挑出来的典型案例，16 件已经走到判决或禁令，本身就会高估普通人打官司的可行性。真实的举报，大多数停在平台内部，我们看不到它们最后怎么样了。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 期望 ================= -->
+<section class="section" id="s5">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">05</div>
+      <div>
+        <div class="sec-tag">期望与建议</div>
+        <h2>我们希望能看到这些变化</h2>
+        <p class="sec-lead">这几条不算新，但每一条都能对应前面的某个数字。</p>
+      </div>
+    </div>
+
+    <div class="item-list">
+      <div class="item">
+        <div class="item-no">1</div>
+        <div>
+          <h3>平台把数据摊开一点</h3>
+          <p>同口径的受理量、平均处理时长、申诉成功率，哪怕一年公布一次，也比现在完全看不到强。没有这些数据，所谓“平台处置效率”只能靠猜。</p>
+          <span class="link-note">对应第二部分：93.6% 的举报由平台受理</span>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-no">2</div>
+        <div>
+          <h3>举报之后，给个进度和时限</h3>
+          <p>现在很多人提交完举报就没了下文，不知道工单走到哪一步，等不下去就放弃了。一个明确的时间承诺和状态反馈，成本并不高。</p>
+          <span class="link-note">对应第四部分：平均 53 个月才有结果</span>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-no">3</div>
+        <div>
+          <h3>开盒信息要前置拦截</h3>
+          <p>住址、身份证号、手机号一旦发出来，删得再快也已经传开了。与其事后删帖，不如在发布环节就识别和拦住。</p>
+          <span class="link-note">对应第三部分：57.1% 的案例伴随开盒</span>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-no">4</div>
+        <div>
+          <h3>司法之外的低成本救济要能用</h3>
+          <p>人格权禁令最快 8 个月，已经算快的了。如果申请门槛再低一点、法律援助再多一点，会有更多人用得上。</p>
+          <span class="link-note">对应图 8：最快的案例 8 个月</span>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-no">5</div>
+        <div>
+          <h3>补上当事人的感受</h3>
+          <p>公开数据里没有“被网暴是什么体验”。我们设计了一份 18 题的问卷，问受害经历、举报渠道、对处理速度的评价和维权花的钱，想给上面的数字补一点人的声音。</p>
+          <span class="link-note">对应第六部分：问卷还在回收中</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 局限 ================= -->
+<section class="section" id="s6">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">06</div>
+      <div>
+        <div class="sec-tag">局限说明</div>
+        <h2>这份作业站不住的地方</h2>
+        <p class="sec-lead">有几处硬伤，与其藏着，不如说清楚。</p>
+      </div>
+    </div>
+
+    <div class="item-list">
+      <div class="item">
+        <div class="item-no">①</div>
+        <div>
+          <h3>平台内部是个黑箱</h3>
+          <p>各平台都不公开同口径的举报成功率、单条工单的处理时长，没法横向比较。我们只能用“处置层级”和“司法维权周期”来代替，属于退而求其次。</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-no">②</div>
+        <div>
+          <h3>21 个案例是被挑过的</h3>
+          <p>这些案例来自官方公示，关注度高、大多已结案，16 件走到判决或禁令，会系统性高估司法救济的可达性，不能拿来推算全国网暴的发生率。</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-no">③</div>
+        <div>
+          <h3>通报本身有缺月</h3>
+          <p>12377 栏目页没有 2024 年 10 月、2026 年 9 月的通报；2021 年没有年度通报；2026 年只统计到 10 月。年度对比统一按“月均”算，缺的地方在图里留了空。</p>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-no">④</div>
+        <div>
+          <h3>问卷还没回收完</h3>
+          <p>18 题问卷目前只是设计稿，样本量也小，结论只能当参考，不能和公开数据放在同一个天平上。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 页脚 ================= -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="kicker">DATA JOURNALISM · COURSE WORK</div>
+    <p class="team"><b>25 级网络与新媒体 1 班</b><br>何咏芯　杨颜茹　闫妍　蔡梓雯　文筱欣</p>
+    <p class="src">数据来源：国家网信办、12377 网络违法和不良信息举报中心公开月度通报，中国网信网“清朗”系列行动通报，最高人民法院依法惩治网络暴力违法犯罪典型案例合集，CNNIC 第 55 次《中国互联网络发展状况统计报告》，以及杭州市余杭区人民法院、北京互联网法院公开判决与权威媒体报道；采集日期 2026-12-03。图表由 ECharts 绘制。</p>
+    <p class="sign">文中专家观点根据公开发言、访谈与著作转述，非逐字引语；案例事实以法院公开判决和权威媒体报道为准。本科数据新闻课程作业，欢迎老师和同学指正。</p>
+  </div>
+</footer>
+
+<button id="backtop" title="返回顶部" aria-label="返回顶部">↑</button>
+
+<script>
+document.documentElement.classList.add('js');
+
+const YEARS=[2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026], TOTAL_AVG=[1066, 1360, 1385, 1435, 1714, 1902, 1861, 1807], PLAT_AVG=[901, 1208, 1251, 1304, 1584, 1746, 1742, 1690];
+const MLABELS=["2019-10", "2019-11", "2019-12", "2020-01", "2020-02", "2020-03", "2020-04", "2020-05", "2020-06", "2020-07", "2020-08", "2020-09", "2020-10", "2020-11", "2020-12", "2021-01", "2021-02", "2021-03", "2021-04", "2021-05", "2021-06", "2021-07", "2021-08", "2021-09", "2021-10", "2021-11", "2021-12", "2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2022-07", "2022-08", "2022-09", "2022-10", "2022-11", "2022-12", "2023-01", "2023-02", "2023-03", "2023-04", "2023-05", "2023-06", "2023-07", "2023-08", "2023-09", "2023-10", "2023-11", "2023-12", "2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-10"], CEN=[1.54, 1.45, 1.1, 0.89, 1.68, 1.78, 1.79, 1.31, 1.11, 1.18, 1.91, 1.31, 1.22, 1.4, 1.28, 1.57, 1.92, 1.59, 1.28, 1.69, 3.9, 1.86, 1.89, 2.95, 2.32, 2.28, 2.52, 2.48, 2.57, 2.96, 3.16, 2.5, 3.05, 3.77, 5.26, 3.88, 3.63, 4.16, 4.59, 4.38, 3.93, 2.65, 4.21, 2.85, 2.79, 2.32, 2.78, 3.41, 3.38, 3.53, 3.18, 2.56, 2.78, 2.24, 2.12, 1.85, 2.35, 2.23, 2.09, 2.21, 2.12, 2.37, 2.13, 1.82, 2.12, 2.28, 2.4, 2.15, 2.75, 2.19, 2.12, 1.85, 2.53, 2.58, 1.89, 2.82, 2.78, 2.69, 3.26, 3.82, 4.17, 4.14, 4.32], LOC=[13.6, 15.22, 13.74, 12.59, 9.97, 9.24, 9.53, 8.8, 10.96, 9.96, 11.42, 9.73, 7.14, 9.44, 9.64, 9.56, 9.17, 9.82, 7.08, 6.97, 7.04, 6.72, 5.1, 7.04, 8.08, 7.62, 8.64, 6.66, 6.15, 6.7, 5.03, 4.43, 5.2, 5.36, 5.15, 5.02, 5.81, 6.54, 5.28, 5.04, 4.28, 4.43, 2.82, 3.95, 3.88, 3.87, 3.84, 4.86, 4.15, 4.88, 6.06, 5.06, 4.17, 5.56, 7.53, 6.14, 6.39, 5.41, 5.94, 6.11, 7.3, 5.51, 4.63, 4.04, 4.46, 3.44, 3.26, 3.44, 3.32, 3.26, 5.43, 6.76, 3.59, 3.67, 3.05, 3.22, 3.4, 2.89, 2.82, 3.49, 3.24, 3.12, 3.12], PLAT=[84.85, 83.32, 85.16, 86.52, 88.35, 88.98, 88.68, 89.88, 87.93, 88.86, 86.66, 88.96, 91.64, 89.16, 89.08, 88.87, 88.91, 88.59, 91.64, 91.34, 89.06, 91.42, 93.01, 90.01, 89.59, 90.1, 88.85, 90.87, 91.27, 90.35, 91.82, 93.07, 91.75, 90.86, 89.59, 91.1, 90.54, 89.3, 90.13, 90.59, 91.78, 92.92, 92.96, 93.2, 93.33, 93.81, 93.38, 91.74, 92.48, 91.59, 90.76, 92.38, 93.05, 92.2, 90.35, 92.02, 91.26, 92.36, 91.96, 91.67, 90.58, 92.12, 93.23, 94.14, 93.42, 94.28, 94.33, 94.4, 93.94, 94.55, 92.45, 91.39, 93.89, 93.75, 95.06, 93.96, 93.82, 94.43, 93.93, 92.7, 92.59, 92.74, 92.56], BIZ=[70.4, 75.0, 78.4, 78.7, 78.7, 82.0, 79.5, 82.4, 81.9, 82.5, 75.1, 78.0, 78.6, 76.1, 79.5, 89.6, 88.5, 87.7, 77.6, 76.7, 71.6, 74.8, 73.8, 69.8, 67.2, 70.2, 69.1, 72.3, 63.9, 60.9, 62.8, 63.8, 60.7, 56.7, 49.9, 52.3, 55.7, 45.9, 50.4, 53.3, 46.6, 44.9, 45.3, 50.5, 48.3, 45.5, 41.8, 45.2, 47.2, 49.2, 43.8, 93.2, 93.9, 93.3, 92.2, 92.3, 92.9, 92.5, 92.8, 92.3, 93.1, 93.3, 92.9, 91.0, 91.3, 91.4, 91.7, 90.8, 89.0, 89.3, 90.7, 90.8, 90.9, 82.1, 76.2, 89.4, 89.3, 88.8, 83.7, null, null, 86.5, null];
+const IDENTITY=[["\u666e\u901a\u7f51\u6c11", 10], ["\u5185\u5bb9\u521b\u4f5c\u8005", 3], ["\u4f01\u4e1a\u53ca\u4f01\u4e1a\u5bb6", 3], ["\u6559\u5e08", 1], ["\u533b\u751f", 1], ["\u5b66\u751f", 1], ["\u516c\u804c\u4eba\u5458/\u57fa\u5c42\u670d\u52a1\u4eba\u5458", 1], ["\u4e0d\u7279\u5b9a\u591a\u6570", 1]], CAUSE=[["\u60c5\u611f\u7ea0\u7eb7", 4], ["\u751f\u6d3b/\u670d\u52a1\u7ea0\u7eb7", 3], ["\u7ef4\u6743\u4e0d\u6ee1", 2], ["\u6cc4\u6124\u62a5\u590d", 2], ["\u7ebf\u4e0b\u7ea0\u7eb7\u5916\u6ea2", 2], ["\u5546\u4e1a\u7ade\u4e89", 2], ["\u672a\u62ab\u9732", 2], ["\u9020\u8c23\u535a\u6d41\u91cf", 1], ["\u610f\u89c1\u5206\u6b67\uff08\u996d\u5708\uff09", 1], ["\u6821\u56ed\u7ea0\u7eb7", 1], ["\u6572\u8bc8\u725f\u5229", 1]], DISPOSAL=[["\u5211\u4e8b\u5224\u51b3", 9], ["\u6c11\u4e8b\u5224\u51b3", 4], ["\u884c\u653f\u5904\u7f5a", 3], ["\u4eba\u683c\u6743\u7981\u4ee4", 3], ["\u5e73\u53f0\u5904\u7f6e", 2]], CYCLES=[[2022, 14, "C06 \u4eba\u683c\u6743\u7981\u4ee4"], [2021, 26, "C08 \u5211\u4e8b\u5224\u51b3"], [2010, 177, "C09 \u5211\u4e8b\u5224\u51b3"], [2020, 9, "C10 \u5211\u4e8b\u5224\u51b3"], [2017, 83, "C11 \u5211\u4e8b\u5224\u51b3"], [2023, 8, "C13 \u4eba\u683c\u6743\u7981\u4ee4"]];
+
+const BRICK='#b4552f', BRICK2='#c9764f', BRICK3='#e0a98f', GREEN='#4f6b5d', MUSTARD='#d99a3d', TAN='#e3d6c3', SAGE='#a8b09b', INK='#36312a', SOFT='#6b6152', FAINT='#9c8f7c';
+const charts=[];
+function mk(id,opt){
+  const c=echarts.init(document.getElementById(id));
+  opt.textStyle={fontFamily:'"PingFang SC","Microsoft YaHei",sans-serif',color:SOFT};
+  c.setOption(opt);
+  charts.push(c);
+  return c;
+}
+const tip={trigger:'axis',backgroundColor:'rgba(51,42,32,.94)',borderWidth:0,textStyle:{color:'#fff',fontSize:12.5},axisPointer:{type:'shadow'}};
+const axStyle={axisLine:{lineStyle:{color:'#ded2bd'}},axisLabel:{color:SOFT,fontSize:11.5},splitLine:{lineStyle:{color:'#f0e7d7'}}};
+
+// 图1
+mk('chart1',{
+  tooltip:tip,
+  legend:{data:['月均总受理量','其中平台受理量'],textStyle:{color:SOFT,fontSize:12},top:0},
+  grid:{left:52,right:20,top:44,bottom:30},
+  xAxis:{type:'category',data:YEARS.map(y=>y+'年'),...axStyle},
+  yAxis:{type:'value',name:'万件',nameTextStyle:{color:FAINT},...axStyle},
+  series:[
+    {name:'月均总受理量',type:'bar',data:TOTAL_AVG,barWidth:'46%',itemStyle:{color:TAN,borderRadius:[2,2,0,0]},
+     emphasis:{itemStyle:{color:BRICK}}},
+    {name:'其中平台受理量',type:'line',data:PLAT_AVG,smooth:true,symbolSize:7,
+     lineStyle:{color:BRICK,width:3},itemStyle:{color:BRICK},
+     label:{show:true,position:'top',color:BRICK,fontSize:10.5,formatter:p=>p.value>=1000?(p.value/1000).toFixed(1)+'千万':p.value}}
+  ]
+});
+
+// 图2a
+mk('chart2a',{
+  tooltip:{...tip,valueFormatter:v=>v+'%'},
+  legend:{data:['主要网站平台','各地网信部门','中央网信办举报中心'],textStyle:{color:SOFT,fontSize:12},top:0},
+  grid:{left:44,right:20,top:44,bottom:56},
+  xAxis:{type:'category',boundaryGap:false,data:MLABELS,axisLabel:{...axStyle.axisLabel,interval:11},axisLine:axStyle.axisLine},
+  yAxis:{type:'value',max:100,...axStyle},
+  series:[
+    {name:'主要网站平台',type:'line',stack:'a',areaStyle:{opacity:.88},lineStyle:{width:0},itemStyle:{color:BRICK},symbol:'none',smooth:true,data:PLAT},
+    {name:'各地网信部门',type:'line',stack:'a',areaStyle:{opacity:.88},lineStyle:{width:0},itemStyle:{color:MUSTARD},symbol:'none',smooth:true,data:LOC},
+    {name:'中央网信办举报中心',type:'line',stack:'a',areaStyle:{opacity:.88},lineStyle:{width:0},itemStyle:{color:SAGE},symbol:'none',smooth:true,data:CEN}
+  ]
+});
+
+// 图2b
+mk('chart2b',{
+  tooltip:{...tip,valueFormatter:v=>v+'%'},
+  grid:{left:44,right:16,top:34,bottom:50},
+  xAxis:{type:'category',boundaryGap:false,data:MLABELS,axisLabel:{...axStyle.axisLabel,interval:11},axisLine:axStyle.axisLine},
+  yAxis:{type:'value',min:40,max:100,...axStyle},
+  series:[{type:'line',data:BIZ,connectNulls:true,smooth:true,symbol:'none',
+    lineStyle:{color:GREEN,width:2.5},areaStyle:{color:'rgba(79,107,93,.10)'},
+    markLine:{silent:true,symbol:'none',lineStyle:{color:MUSTARD,type:'dashed',opacity:.7},
+      label:{color:'#a5741f',fontSize:11,formatter:'{c}%'},data:[{yAxis:90}]}}]
+});
+
+// 图2c
+mk('chart2c',{
+  tooltip:{trigger:'item',backgroundColor:'rgba(51,42,32,.94)',borderWidth:0,textStyle:{color:'#fff',fontSize:12.5},formatter:p=>p.name+'：'+p.value+'%'},
+  legend:{bottom:0,textStyle:{color:SOFT,fontSize:11}},
+  series:[{type:'pie',radius:['42%','68%'],center:['50%','44%'],
+    itemStyle:{borderColor:'#fffdf7',borderWidth:2},
+    label:{color:SOFT,fontSize:11,formatter:'{b}\n{d}%'},
+    data:[{name:'主要网站平台',value:93.6,itemStyle:{color:BRICK}},
+          {name:'各地网信部门',value:4.1,itemStyle:{color:MUSTARD}},
+          {name:'中央网信办举报中心',value:2.2,itemStyle:{color:SAGE}}]}]
+});
+
+// 图3a
+mk('chart3a',{
+  tooltip:{trigger:'item',backgroundColor:'rgba(51,42,32,.94)',borderWidth:0,textStyle:{color:'#fff',fontSize:12.5},formatter:p=>p.name+'：'+p.value+' 件（'+p.percent+'%）'},
+  legend:{bottom:0,textStyle:{color:SOFT,fontSize:10.5},itemWidth:12,itemHeight:8},
+  series:[{type:'pie',radius:['38%','66%'],center:['50%','42%'],
+    itemStyle:{borderColor:'#fffdf7',borderWidth:2},
+    label:{show:false},
+    emphasis:{label:{show:true,color:INK,fontSize:12,fontWeight:'bold',formatter:p=>p.name+'\n'+p.value+' 件'}},
+    data:IDENTITY.map((d,i)=>({name:d[0],value:d[1],
+      itemStyle:{color:[BRICK,BRICK2,MUSTARD,GREEN,SAGE,'#c9a97e','#dccdb6','#b3a894'][i]}}))}]
+});
+
+// 图3b
+mk('chart3b',{
+  tooltip:{...tip},
+  grid:{left:8,right:44,top:8,bottom:8,containLabel:true},
+  xAxis:{type:'value',max:5,...axStyle,splitLine:{lineStyle:{color:'#f0e7d7'}}},
+  yAxis:{type:'category',inverse:true,data:CAUSE.map(d=>d[0]),axisLabel:{color:SOFT,fontSize:11.5,width:104,overflow:'break'},axisLine:{show:false},axisTick:{show:false}},
+  series:[{type:'bar',data:CAUSE.map(d=>d[1]),barWidth:13,
+    itemStyle:{borderRadius:[0,3,3,0],color:{type:'linear',x:0,y:0,x2:1,y2:0,colorStops:[{offset:0,color:TAN},{offset:1,color:BRICK}]}},
+    label:{show:true,position:'right',color:BRICK,fontSize:12,fontWeight:'bold'}}]
+});
+
+// 图4a
+mk('chart4a',{
+  tooltip:{...tip},
+  grid:{left:8,right:40,top:8,bottom:8,containLabel:true},
+  xAxis:{type:'value',max:10,...axStyle},
+  yAxis:{type:'category',inverse:true,data:DISPOSAL.map(d=>d[0]),axisLabel:{color:SOFT,fontSize:11.5},axisLine:{show:false},axisTick:{show:false}},
+  series:[{type:'bar',data:DISPOSAL.map(d=>d[1]),barWidth:16,
+    itemStyle:{borderRadius:[0,3,3,0],color:{type:'linear',x:0,y:0,x2:1,y2:0,colorStops:[{offset:0,color:'#a8b09b'},{offset:1,color:GREEN}]}},
+    label:{show:true,position:'right',color:GREEN,fontSize:12.5,fontWeight:'bold'}}]
+});
+
+// 图4b
+mk('chart4b',{
+  tooltip:{trigger:'item',backgroundColor:'rgba(51,42,32,.94)',borderWidth:0,textStyle:{color:'#fff',fontSize:12},
+    formatter:p=>p.data[2]+'<br/>起始年份：'+p.data[0]+' 年<br/>维权周期：'+p.data[1]+' 个月'},
+  grid:{left:52,right:20,top:40,bottom:34},
+  xAxis:{type:'value',min:2008,max:2026,name:'侵权起始年份',nameTextStyle:{color:FAINT,fontSize:10},...axStyle},
+  yAxis:{type:'value',name:'月',nameTextStyle:{color:FAINT},...axStyle},
+  series:[{type:'scatter',symbolSize:d=>Math.max(14,d[1]/7),
+    data:CYCLES,
+    itemStyle:{color:'rgba(180,85,47,.75)',borderColor:BRICK,borderWidth:1.5,
+      shadowBlur:8,shadowColor:'rgba(180,85,47,.25)'},
+    label:{show:true,position:'top',color:SOFT,fontSize:10,formatter:p=>p.data[1]+' 个月'},
+    markLine:{silent:true,symbol:'none',lineStyle:{color:MUSTARD,type:'dashed'},
+      label:{color:'#a5741f',fontSize:11,formatter:'均值 53 个月'},data:[{yAxis:52.8}]}}]
+});
+
+// 渐入
+const revealEls=document.querySelectorAll('.section .wrap > *');
+revealEls.forEach(el=>el.classList.add('reveal'));
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('on');
+        io.unobserve(e.target);
+      }
+    });
+  },{rootMargin:'0px 0px -8% 0px',threshold:0.05});
+  revealEls.forEach(el=>io.observe(el));
+}else{
+  revealEls.forEach(el=>el.classList.add('on'));
+}
+
+// 返回顶部
+const bt=document.getElementById('backtop');
+window.addEventListener('scroll',()=>{bt.classList.toggle('show',window.scrollY>420);},{passive:true});
+bt.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+// 图表自适应
+let rzT;
+window.addEventListener('resize',()=>{
+  clearTimeout(rzT);
+  rzT=setTimeout(()=>charts.forEach(c=>c.resize()),150);
+});
+</script>
+
+
+</body></html>
